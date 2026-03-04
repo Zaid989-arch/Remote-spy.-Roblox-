@@ -1,0 +1,18 @@
+-- Simple RemoteEvent Spy
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+-- Create a mock-up of what you are looking for
+local function hookRemote(remote)
+    local oldFireServer = remote.FireServer
+    remote.FireServer = function(self, ...)
+        warn("Remote Fired:", self.Name, "with arguments:", ...)
+        return oldFireServer(self, ...)
+    end
+end
+
+-- Scan ReplicatedStorage for likely candidates
+for _, v in pairs(ReplicatedStorage:GetDescendants()) do
+    if v:IsA("RemoteEvent") or v:IsA("RemoteFunction") then
+        hookRemote(v)
+    end
+end
